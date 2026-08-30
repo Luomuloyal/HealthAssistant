@@ -1,0 +1,62 @@
+接口1：识别药品信息
+
+// 使用方法：
+async function scanMedicine(base64Image) {
+    const response = await fetch('http://localhost:5000/ocr/enhanced', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ image: base64Image })
+    });
+    return await response.json();
+}
+
+// 返回示例：
+{
+  "success": true,
+  "ocr_text": "阿莫西林胶囊\n一次1粒，一日3次\n有效期至2026-12-01",
+  "medicine_info": {
+    "name": "阿莫西林胶囊",
+    "manufacturer": "云南白药集团",
+    "usage": "一次1粒，一日3次，饭后服用",
+    "warning": "青霉素过敏者禁用",
+    "expiry_date": "2026-12-01"
+  }
+}
+
+接口2：老年人专用接口
+// 专门为老年人设计，返回大字体信息
+async function scanForElderly(base64Image) {
+    const response = await fetch('http://localhost:5000/elderly/scan', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ image: base64Image })
+    });
+    return await response.json();
+}
+
+// 返回示例：
+{
+  "success": true,
+  "font_size": "large",  // 提示前端用大字体
+  "data": {
+    "药品名称": "💊 阿莫西林胶囊",
+    "用法用量": "📅 一次1粒，一日3次",
+    "有效期": "📆 2026-12-01"
+  }
+}
+
+接口3：设置用药提醒
+// 用户设置吃药提醒
+async function setReminder(medicineName, dosage) {
+    const response = await fetch('http://localhost:5000/reminder/set', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            user_id: 'current_user',  // 可以用用户ID或固定值
+            medicine_name: medicineName,
+            dosage: dosage,
+            frequency: "每日3次"  // 可以根据情况修改
+        })
+    });
+    return await response.json();
+}

@@ -1,0 +1,181 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^u--(.*)": "uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "uview-plus/components/u-$1/u-$1.vue",
+			"^u-([^-].*)": "uview-plus/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "首页",
+				"navigationBarBackgroundColor": "transparent",
+				"animationType": "fade-in",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "登录",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-bottom",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/mine/mine",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "我的",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "fade-in",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/register/register",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "注册",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-bottom",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/find-password/find-password",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "找回密码",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-bottom",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/reset-password/reset-password",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "重设密码",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-bottom",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/reminder/reminder",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "用药提醒",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-right",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/drug-info/drug-info",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "药物信息",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-right",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/safety-assist/safety-assist",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "安全辅助",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-right",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/drug-search/drug-search",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "手动搜索",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-right",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/camera/camera",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "fade-in",
+				"animationDuration": 400
+			}
+		},
+		{
+			"path": "pages/test-api/test-api",
+			"style": {
+				"navigationStyle":"default",
+				"navigationBarTitleText": "API测试",
+				"navigationBarBackgroundColor": "transparent",
+				"navigationBarTextStyle": "black",
+				"animationType": "slide-in-right",
+				"animationDuration": 400
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationStyle":"custom",
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "transparent",
+		"backgroundColor": "#ffffff",
+		"animationType": "slide-in-right",
+		"animationDuration": 400
+	},
+	"tabBar": {
+		"color": "#999",
+		"selectedColor": "#1e6fff",
+		"backgroundColor": "#fff",
+		"borderStyle": "white",
+		"fontSize": "18px",
+		"height": "60px",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "首页",
+				"iconPath": "/static/home.png",
+				"selectedIconPath": "/static/tabbar/home-active.png"
+			},
+			{
+				"pagePath": "pages/mine/mine",
+				"text": "我的",
+				"iconPath": "/static/tabbar/mine.png",
+				"selectedIconPath": "/static/tabbar/mine-active.png"
+			}
+		],
+		"midButton": {
+			"width": "80px",
+			"height": "60px",
+			"backgroundImage": "/static/background.png",
+			"iconWidth": "48px",
+			"iconPath": "/static/tabbar/camera.png"
+		}
+	}
+}

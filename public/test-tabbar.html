@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TabBar配置测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .config-item {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>TabBar配置测试</h1>
+    
+    <div id="results"></div>
+    
+    <script>
+        const config = {
+            tabBar: {
+                color: "#999",
+                selectedColor: "#1e6fff",
+                backgroundColor: "#fff",
+                borderStyle: "white",
+                fontSize: "18px",
+                height: "60px",
+                iconWidth: "28px",
+                spacing: "4px",
+                list: [
+                    {
+                        pagePath: "pages/index/index",
+                        text: "首页",
+                        iconPath: "static/tabbar/home.png",
+                        selectedIconPath: "static/tabbar/home-active.png"
+                    },
+                    {
+                        pagePath: "pages/mine/mine",
+                        text: "我的",
+                        iconPath: "static/tabbar/mine.png",
+                        selectedIconPath: "static/tabbar/mine-active.png"
+                    }
+                ],
+                midButton: {
+                    width: "80px",
+                    height: "60px",
+                    iconPath: "static/tabbar/camera.png",
+                    iconWidth: "32px"
+                }
+            }
+        };
+        
+        function addResult(type, message) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `config-item ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+        }
+        
+        // 检查配置
+        addResult('success', '✅ tabBar配置已加载');
+        addResult('success', `✅ list项数量: ${config.tabBar.list.length}`);
+        addResult('success', `✅ midButton配置: ${config.tabBar.midButton ? '存在' : '不存在'}`);
+        
+        if (config.tabBar.midButton) {
+            addResult('success', `✅ 中间按钮宽度: ${config.tabBar.midButton.width}`);
+            addResult('success', `✅ 中间按钮高度: ${config.tabBar.midButton.height}`);
+            addResult('success', `✅ 中间按钮图标: ${config.tabBar.midButton.iconPath}`);
+            addResult('success', `✅ 中间按钮图标宽度: ${config.tabBar.midButton.iconWidth}`);
+        }
+        
+        // 检查list配置
+        config.tabBar.list.forEach((item, index) => {
+            addResult('success', `✅ 第${index + 1}项: ${item.text} (${item.pagePath})`);
+            addResult('success', `&nbsp;&nbsp;&nbsp;&nbsp;图标: ${item.iconPath}`);
+            addResult('success', `&nbsp;&nbsp;&nbsp;&nbsp;选中图标: ${item.selectedIconPath}`);
+        });
+        
+        // 检查必要属性
+        const requiredProps = ['color', 'selectedColor', 'backgroundColor', 'list'];
+        requiredProps.forEach(prop => {
+            if (config.tabBar[prop]) {
+                addResult('success', `✅ 必要属性 ${prop}: 存在`);
+            } else {
+                addResult('error', `❌ 必要属性 ${prop}: 缺失`);
+            }
+        });
+        
+        // 检查list项数量
+        if (config.tabBar.list.length >= 2 && config.tabBar.list.length <= 5) {
+            addResult('success', '✅ list项数量符合要求 (2-5项)');
+        } else {
+            addResult('error', `❌ list项数量不符合要求 (当前: ${config.tabBar.list.length}, 要求: 2-5项)`);
+        }
+        
+        // 检查midButton条件
+        if (config.tabBar.list.length % 2 === 0) {
+            addResult('success', '✅ list项数量为偶数，midButton可以正常显示');
+        } else {
+            addResult('warning', '⚠️ list项数量为奇数，midButton可能无法正常显示');
+        }
+    </script>
+</body>
+</html>

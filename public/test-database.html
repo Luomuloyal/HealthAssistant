@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        #results {
+            background: #f5f5f5;
+            padding: 10px;
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .result-item {
+            padding: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>数据库测试页面</h1>
+    
+    <div class="test-section">
+        <h2>1. 测试数据库加载</h2>
+        <button onclick="testDatabaseLoad()">测试加载数据库</button>
+        <div id="loadResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 测试搜索功能</h2>
+        <input type="text" id="searchInput" placeholder="输入药品名称" style="padding: 5px; width: 200px;">
+        <button onclick="testSearch()">搜索</button>
+        <div id="searchResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 查看数据库信息</h2>
+        <button onclick="showDatabaseInfo()">显示数据库信息</button>
+        <div id="dbInfo"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. 查看表结构</h2>
+        <button onclick="showTableSchema()">显示表结构</button>
+        <div id="schemaInfo"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script>
+        let db = null;
+        let SQL = null;
+
+        async function initSQL() {
+            if (!SQL) {
+                SQL = await initSqlJs({
+                    locateFile: file => `https://sql.js.org/dist/${file}`
+                });
+                console.log('SQL.js 初始化成功');
+            }
+        }
+
+        async function testDatabaseLoad() {
+            const resultDiv = document.getElementById('loadResult');
+            resultDiv.innerHTML = '正在加载数据库...';
+            
+            try {
+                await initSQL();
+                
+                const response = await fetch('/medicine_info.db');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const arrayBuffer = await response.arrayBuffer();
+                const u8Array = new Uint8Array(arrayBuffer);
+                
+                db = new SQL.Database(u8Array);
+                resultDiv.innerHTML = `<span style="color: green;">✓ 数据库加载成功！大小: ${arrayBuffer.byteLength} 字节</span>`;
+                
+                console.log('数据库加载成功');
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">✗ 数据库加载失败: ${error.message}</span>`;
+                console.error('数据库加载失败:', error);
+            }
+        }
+
+        async function testSearch() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (!keyword) {
+                resultDiv.innerHTML = '<span style="color: red;">请输入搜索关键词</span>';
+                return;
+            }
+            
+            if (!db) {
+                resultDiv.innerHTML = '<span style="color: red;">请先加载数据库</span>';
+                return;
+            }
+            
+            try {
+                const stmt = db.prepare(`
+                    SELECT * FROM 药品数据 
+                    WHERE name LIKE ? 
+                    ORDER BY 
+                        CASE 
+                            WHEN name = ? THEN 1
+                            WHEN name LIKE ? THEN 2
+                            ELSE 3
+                        END,
+                        LENGTH(name)
+                    LIMIT 20
+                `);
+                
+                stmt.bind([`%${keyword}%`, keyword, `${keyword}%`]);
+                
+                const results = [];
+                while (stmt.step()) {
+                    const row = stmt.getAsObject();
+                    results.push(row);
+                }
+                
+                stmt.free();
+                
+                if (results.length === 0) {
+                    resultDiv.innerHTML = '<span style="color: orange;">未找到匹配的药品</span>';
+                } else {
+                    let html = `<p>找到 ${results.length} 条结果:</p>`;
+                    html += '<div id="results">';
+                    results.forEach((row, index) => {
+                        html += `<div class="result-item">
+                            <strong>${index + 1}. ${row.name}</strong><br>
+                            厂家: ${row.manyfacturer}<br>
+                            ISBN: ${row.isbn}<br>
+                            标准码: ${row.standard_code}
+                        </div>`;
+                    });
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                }
+                
+                console.log('搜索结果:', results);
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">搜索失败: ${error.message}</span>`;
+                console.error('搜索失败:', error);
+            }
+        }
+
+        async function showDatabaseInfo() {
+            const resultDiv = document.getElementById('dbInfo');
+            
+            if (!db) {
+                resultDiv.innerHTML = '<span style="color: red;">请先加载数据库</span>';
+                return;
+            }
+            
+            try {
+                const stmt = db.prepare("SELECT name FROM sqlite_master WHERE type='table'");
+                const tables = [];
+                while (stmt.step()) {
+                    tables.push(stmt.getAsObject().name);
+                }
+                stmt.free();
+                
+                let html = '<p><strong>数据库中的表:</strong></p><ul>';
+                tables.forEach(table => {
+                    html += `<li>${table}</li>`;
+                });
+                html += '</ul>';
+                
+                if (tables.length > 0) {
+                    const countStmt = db.prepare(`SELECT COUNT(*) as count FROM ${tables[0]}`);
+                    countStmt.step();
+                    const count = countStmt.getAsObject().count;
+                    countStmt.free();
+                    html += `<p><strong>药品数量:</strong> ${count}</p>`;
+                }
+                
+                resultDiv.innerHTML = html;
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">获取数据库信息失败: ${error.message}</span>`;
+                console.error('获取数据库信息失败:', error);
+            }
+        }
+
+        async function showTableSchema() {
+            const resultDiv = document.getElementById('schemaInfo');
+            
+            if (!db) {
+                resultDiv.innerHTML = '<span style="color: red;">请先加载数据库</span>';
+                return;
+            }
+            
+            try {
+                const stmt = db.prepare("PRAGMA table_info(药品数据)");
+                const columns = [];
+                while (stmt.step()) {
+                    columns.push(stmt.getAsObject());
+                }
+                stmt.free();
+                
+                let html = '<p><strong>表结构 (药品数据):</strong></p><table border="1" style="border-collapse: collapse;">';
+                html += '<tr><th>列名</th><th>类型</th><th>是否主键</th></tr>';
+                columns.forEach(col => {
+                    html += `<tr>
+                        <td>${col.name}</td>
+                        <td>${col.type || 'ANY'}</td>
+                        <td>${col.pk ? '是' : '否'}</td>
+                    </tr>`;
+                });
+                html += '</table>';
+                
+                resultDiv.innerHTML = html;
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">获取表结构失败: ${error.message}</span>`;
+                console.error('获取表结构失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

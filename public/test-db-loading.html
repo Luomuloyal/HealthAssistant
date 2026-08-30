@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库文件测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-item {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>数据库文件加载测试</h1>
+    
+    <div id="results"></div>
+    
+    <button onclick="testAll()">测试所有路径</button>
+    <button onclick="clearResults()">清除结果</button>
+    
+    <script>
+        const pathsToTest = [
+            '/medicine_info.db',
+            '/health.db',
+            '/static/medicine_info.db',
+            '/static/health.db',
+            './medicine_info.db',
+            './health.db',
+            'medicine_info.db',
+            'health.db'
+        ];
+        
+        function addResult(type, message) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-item ${type}`;
+            div.innerHTML = message;
+            results.appendChild(div);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        async function testPath(path) {
+            addResult('info', `正在测试路径: ${path}`);
+            
+            try {
+                const response = await fetch(path);
+                
+                if (response.ok) {
+                    const arrayBuffer = await response.arrayBuffer();
+                    
+                    if (arrayBuffer && arrayBuffer.byteLength > 0) {
+                        // 检查文件头
+                        const header = new Uint8Array(arrayBuffer.slice(0, 16));
+                        const headerString = String.fromCharCode.apply(null, header);
+                        
+                        if (headerString.startsWith('SQLite format 3')) {
+                            addResult('success', `✅ 成功加载: ${path}<br>文件大小: ${arrayBuffer.byteLength} 字节<br>文件头: ${headerString}`);
+                        } else {
+                            addResult('error', `❌ 文件格式错误: ${path}<br>文件头: ${headerString}`);
+                        }
+                    } else {
+                        addResult('error', `❌ 文件为空: ${path}`);
+                    }
+                } else {
+                    addResult('error', `❌ HTTP错误: ${path}<br>状态码: ${response.status}`);
+                }
+            } catch (error) {
+                addResult('error', `❌ 请求失败: ${path}<br>错误: ${error.message}`);
+            }
+        }
+        
+        async function testAll() {
+            clearResults();
+            
+            for (const path of pathsToTest) {
+                await testPath(path);
+            }
+        }
+        
+        // 页面加载时自动测试
+        window.onload = function() {
+            addResult('info', '页面已加载，点击"测试所有路径"按钮开始测试');
+        };
+    </script>
+</body>
+</html>

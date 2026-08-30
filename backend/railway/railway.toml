@@ -1,0 +1,15 @@
+# railway.toml - Railway平台配置文件
+
+[build]
+# 告诉Railway这是一个Python项目，它会自动安装requirements.txt里的依赖
+
+[deploy]
+# 这是最关键的指令：告诉Railway如何启动你的应用
+startCommand = "python main.py"
+
+# 健康检查配置（可选，但推荐）
+# Railway会定期访问这个路径，如果返回200 OK则认为服务健康
+[healthCheck]
+path = "/test"
+port = "${PORT}"
+timeout = 60
